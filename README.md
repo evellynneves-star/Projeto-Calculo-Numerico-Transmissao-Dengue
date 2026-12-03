@@ -1,8 +1,8 @@
 # Análise da Dengue com Modelo SIR
 
-Documentação do script `codigo\\\\\\\_dengue\\\\\\\_sir.py`: proposta, funcionamento, funções e resultados gerados.
+Documentação do script `codigo_dengue_sir.py`: proposta, funcionamento, funções e resultados gerados.
 
-\---
+---
 
 ## 1\. Proposta
 
@@ -19,7 +19,7 @@ O script analisa a série semanal de casos de dengue de uma cidade (por padrão,
 
 O código também compara métodos numéricos (Euler × Runge-Kutta 4, retângulo × trapézio) e usa bisseção para encontrar o pico, medindo o erro de cada técnica.
 
-\---
+---
 
 ## 2\. Fonte dos dados
 
@@ -27,23 +27,23 @@ Os dados vêm do **InfoDengue** (`info.dengue.mat.br`), via API de alerta por ci
 
 |Origem|Condição|
 |-|-|
-|Arquivo local `dengue\\\\\\\_1-53.csv`|Usado se existir (funciona como cache)|
-|API InfoDengue (`URL\\\\\\\_API`)|Baixado automaticamente se o arquivo não for encontrado|
+|Arquivo local `dengue_1-53.csv`|Usado se existir (funciona como cache)|
+|API InfoDengue (`URL_API`)|Baixado automaticamente se o arquivo não for encontrado|
 
 Colunas utilizadas:
 
 |Coluna|Significado|
 |-|-|
-|`data\\\\\\\_iniSE`|Data de início da semana epidemiológica|
+|`data_iniSE`|Data de início da semana epidemiológica|
 |`SE`|Semana epidemiológica no formato `AAAASS` (ex.: `202340`)|
-|`casos\\\\\\\_est`|Casos estimados (corrigidos por atraso de notificação)|
+|`casos_est`|Casos estimados (corrigidos por atraso de notificação)|
 |`casos`|Casos notificados|
 |`Rt`|Número reprodutivo efetivo estimado pelo InfoDengue|
 |`pop`|População do município|
 |`tempmed`, `tempmin`, `tempmax`|Temperatura média, mínima e máxima (°C)|
 |`umidmed`, `umidmin`, `umidmax`|Umidade média, mínima e máxima (%)|
 
-\---
+---
 
 ## 3\. Visão geral do fluxo
 
@@ -69,7 +69,7 @@ Limpeza e preparação ──► Divisão em temporadas (SE40 → SE39 do ano se
                                                  Cenários de intervenção
 ```
 
-\---
+---
 
 ## 4\. Conceitos usados
 
@@ -95,81 +95,81 @@ dR/dt =  γ · I
 |`N`|População efetiva|
 |`ρ` (rho)|Fração da população que participa da epidemia: `N = ρ · pop`|
 
-O **novo caso semanal** é a queda de `S` ao longo da semana, ou seja, `-diff(S)` amostrado nas semanas inteiras. É essa grandeza que se compara com `casos\\\\\\\_est`.
+O **novo caso semanal** é a queda de `S` ao longo da semana, ou seja, `-diff(S)` amostrado nas semanas inteiras. É essa grandeza que se compara com `casos_est`.
 
 ### 4.3 Pico de novos casos
 
 Os novos casos são `c(t) = β·S·I/N`. Derivando e igualando a zero:
 
 ```
-dc/dt ∝ S·I · \\\\\\\[ β·(S − I)/N − γ ]
+dc/dt ∝ S·I · [ β·(S − I)/N − γ ]
 ```
 
 Logo, o pico ocorre quando `f(t) = β·(S − I)/N − γ = 0`. Esse instante vem **antes** do máximo de `I(t)`, e é por isso que a bisseção busca a raiz entre `0` e o instante do máximo de `I`.
 
 ### 4.4 Calibração
 
-Com `γ` fixo (`GAMMA\\\\\\\_FIXO = 0.25`, ou seja, 4 semanas de período infeccioso), ajustam-se `β` e `ρ` por **mínimos quadrados** (`scipy.optimize.curve\\\\\\\_fit`). Dados de incidência sozinhos não permitem identificar `γ` junto com `β` e `ρ`, e por isso `γ` é fixado e depois testado na análise de sensibilidade.
+Com `γ` fixo (`GAMMA_FIXO = 0.25`, ou seja, 4 semanas de período infeccioso), ajustam-se `β` e `ρ` por **mínimos quadrados** (`scipy.optimize.curve_fit`). Dados de incidência sozinhos não permitem identificar `γ` junto com `β` e `ρ`, e por isso `γ` é fixado e depois testado na análise de sensibilidade.
 
 A qualidade do ajuste é medida por `R² = 1 − SSE / SST`.
 
-\---
+---
 
 ## 5\. Parâmetros globais
 
 |Constante|Valor|Função|
 |-|-|-|
-|`CAMINHO\\\\\\\_CSV`|`"dengue\\\\\\\_1-53.csv"`|Arquivo local de dados|
-|`SE\\\\\\\_INICIO\\\\\\\_TEMPORADA`|`40`|Semana em que cada temporada começa|
-|`H\\\\\\\_PASSO`|`0.25`|Passo do RK4 na calibração (semanas)|
-|`H\\\\\\\_FINO`|`0.05`|Passo fino para integração, bisseção e cenários|
-|`TOL\\\\\\\_BISSECAO`|`1e-4`|Largura do intervalo para parar a bisseção|
-|`MAX\\\\\\\_IT\\\\\\\_BISSECAO`|`100`|Limite de iterações da bisseção|
-|`GAMMA\\\\\\\_FIXO`|`0.25`|γ usado na calibração (1/semana)|
-|`REDUCAO\\\\\\\_BETA`|`0.20`|Redução de β nos cenários de intervenção|
-|`TEMPORADA\\\\\\\_DEMO`|`"2023/24"`|Temporada destacada nos gráficos e usada nos cenários|
+|`CAMINHO_CSV`|`"dengue_1-53.csv"`|Arquivo local de dados|
+|`SE_INICIO_TEMPORADA`|`40`|Semana em que cada temporada começa|
+|`H_PASSO`|`0.25`|Passo do RK4 na calibração (semanas)|
+|`H_FINO`|`0.05`|Passo fino para integração, bisseção e cenários|
+|`TOL_BISSECAO`|`1e-4`|Largura do intervalo para parar a bisseção|
+|`MAX_IT_BISSECAO`|`100`|Limite de iterações da bisseção|
+|`GAMMA_FIXO`|`0.25`|γ usado na calibração (1/semana)|
+|`REDUCAO_BETA`|`0.20`|Redução de β nos cenários de intervenção|
+|`TEMPORADA_DEMO`|`"2023/24"`|Temporada destacada nos gráficos e usada nos cenários|
 
-\---
+---
 
-## 6\. Funções
+## 6. Funções
 
 ### 6.1 Preparação dos dados
 
-#### `montar\\\\\\\_temporadas(df)`
+#### `montar_temporadas(df)`
 
 Divide a série em temporadas.
 
-* **Entrada:** DataFrame com colunas `ano`, `se` e `data\\\\\\\_iniSE`.
+* **Entrada:** DataFrame com colunas `ano`, `se` e `data_iniSE`.
 * **Saída:** dicionário `{"2015/16": DataFrame, ...}`; cada DataFrame ganha a coluna `sem`.
 * Temporadas incompletas (sem SE40 no início ou no fim) são descartadas.
 
 ### 6.2 Modelo SIR e integradores
 
-#### `sir\\\\\\\_rhs(y, t, beta\\\\\\\_fun, gamma, N)`
+#### `sir_rhs(y, t, beta_fun, gamma, N)`
 
-Calcula o lado direito das equações, `\\\\\\\[dS/dt, dI/dt, dR/dt]`. Recebe `beta\\\\\\\_fun(t)` como função do tempo, o que permite `β` variável (usado nas intervenções).
+Calcula o lado direito das equações, `[dS/dt, dI/dt, dR/dt]`. Recebe `beta_fun(t)` como função do tempo, o que permite `β` variável (usado nas intervenções).
 
-#### `euler(y0, beta\\\\\\\_fun, gamma, N, T, h)`
+#### `euler(y0, beta_fun, gamma, N, T, h)`
 
 Método de Euler explícito, **ordem 1**: `y(k+1) = y(k) + h·f(y(k))`. Retorna `(tempos, Y)`, com `Y` de formato `(n+1, 3)`.
 
-#### `rk4(y0, beta\\\\\\\_fun, gamma, N, T, h)`
+#### `rk4(y0, beta_fun, gamma, N, T, h)`
 
 Runge-Kutta clássico, **ordem 4**. Combina quatro inclinações (`k1` a `k4`) por passo. Mesma interface do Euler, com erro muito menor para o mesmo `h`. É o integrador usado em todo o restante do script.
 
 ### 6.3 Calibração
 
-#### `novos\\\\\\\_casos\\\\\\\_modelo(beta, gamma, rho, pop, I0, n\\\\\\\_sem, h=H\\\\\\\_PASSO)`
+#### `novos_casos_modelo(beta, gamma, rho, pop, I0, n_sem, h=H_PASSO)`
 
-Simula o SIR com `N = ρ·pop` e devolve os novos casos por semana (`-diff(S)` nas semanas inteiras). É a função que o `curve\\\\\\\_fit` ajusta.
+Simula o SIR com `N = ρ·pop` e devolve os novos casos por semana (`-diff(S)` nas semanas inteiras). É a função que o `curve_fit` ajusta.
 
-#### `calibrar(t, gamma=GAMMA\\\\\\\_FIXO)`
+#### `calibrar(t, gamma=GAMMA_FIXO)`
 
 Ajusta `β` e `ρ` a uma temporada.
 
 * Usa `I0 = max(casos da 1ª semana, 1)` como condição inicial.
 * Testa **dois chutes iniciais** e fica com o de menor SSE.
-* Limites: `β ∈ \\\\\\\[0.02, 10]`, `ρ ∈ \\\\\\\[0.001, 1]`.
+* Limites: `β ∈ [0.02, 10]`, `ρ ∈ [0.001, 1]`.
 * **Retorna** dicionário com `beta`, `gamma`, `rho`, `R0`, `r2`, `sim` (série simulada), `obs`, `pop`, `I0`, `n`.
 
 ### 6.4 Integração numérica
@@ -180,28 +180,28 @@ Regras de integração composta (ordem 1 e ordem 2, respectivamente). Aceitam po
 
 ### 6.5 Detecção do pico
 
-#### `semana\\\\\\\_do\\\\\\\_pico(beta, gamma, N\\\\\\\_ef, y0, T)`
+#### `semana_do_pico(beta, gamma, N_ef, y0, T)`
 
 Encontra por **bisseção** o instante do pico de novos casos (raiz de `f(t)`).
 
-* Resolve o SIR com RK4 (`H\\\\\\\_FINO`) e interpola `S` e `I` para avaliar `f`.
-* Intervalo de busca: `\\\\\\\[0, instante do máximo de I]`.
+* Resolve o SIR com RK4 (`H_FINO`) e interpola `S` e `I` para avaliar `f`.
+* Intervalo de busca: `[0, instante do máximo de I]`.
 * **Retorna** `(instante, nº de iterações)`.
 * Casos especiais: `f(0) ≤ 0` retorna `(0.0, 0)` (a epidemia já começa em queda); `f(b) > 0` retorna `(NaN, 0)` (não há mudança de sinal no intervalo).
 
 ### 6.6 Cenários
 
-#### `simular\\\\\\\_cenario(r, t\\\\\\\_int, reducao)`
+#### `simular_cenario(r, t_int, reducao)`
 
-Simula a temporada com `β` reduzido a partir da semana `t\\\\\\\_int`.
+Simula a temporada com `β` reduzido a partir da semana `t_int`.
 
-* `β(t) = β` se `t < t\\\\\\\_int`; caso contrário `β·(1 − reducao)`.
-* Para simular "sem ação", usa-se `t\\\\\\\_int = 1e9`.
+* `β(t) = β` se `t < t_int`; caso contrário `β·(1 − reducao)`.
+* Para simular "sem ação", usa-se `t_int = 1e9`.
 * **Retorna** `(novos casos por semana, pico semanal, total de casos)`.
 
-\---
+---
 
-## 7\. Etapas do script e saídas
+## 7. Etapas do script e saídas
 
 |#|Etapa|Saída|
 |-|-|-|
@@ -221,9 +221,9 @@ Simula a temporada com `β` reduzido a partir da semana `t\\\\\\\_int`.
 |7.4|R0 × clima|Dispersão com correlação de Spearman e p-valor|
 |8|Cenários|Tabela de redução de pico e total por antecedência da ação; gráficos|
 
-\---
+---
 
-## 8\. Como executar
+## 8. Como executar
 
 **Dependências:**
 
@@ -234,26 +234,26 @@ pip install numpy pandas matplotlib scipy
 **Execução:**
 
 ```bash
-python codigo\\\\\\\_dengue\\\\\\\_sir.py
+python codigo_dengue_sir.py
 ```
 
-* Se `dengue\\\\\\\_1-53.csv` estiver na mesma pasta, ele será lido. Caso contrário, é necessário acesso à internet para baixar da API.
-* Para analisar outra cidade, troque o `geocode` na `URL\\\\\\\_API` (código IBGE do município).
+* Se `dengue_1-53.csv` estiver na mesma pasta, ele será lido. Caso contrário, é necessário acesso à internet para baixar da API.
+* Para analisar outra cidade, troque o `geocode` na `URL_API` (código IBGE do município).
 * Os gráficos abrem em janelas sucessivas (`plt.show()`); feche cada uma para o script continuar.
 
-\---
+---
 
-## 9\. Limitações e cuidados de interpretação
+## 9. Limitações e cuidados de interpretação
 
 * **Modelo simplificado:** o SIR não representa vetor (mosquito), sorotipos, imunidade cruzada, sazonalidade de `β` nem as intervenções reais já em curso.
 * **`γ` fixo:** `β` e `γ` ficam parcialmente confundidos; o `R0` depende do valor escolhido (ver a análise de sensibilidade).
 * **`ρ` calibrado:** absorve incertezas como subnotificação e heterogeneidade espacial, e não deve ser lido literalmente como "fração suscetível".
 * **Poucos dados:** a correlação entre `R0` e clima usa apenas \~10 pontos (uma por temporada), então o poder estatístico é baixo.
 * **Cenários:** a intervenção é um degrau instantâneo e idealizado em `β`; os resultados indicam tendência, e não previsão operacional.
-* **Casos estimados:** `casos\\\\\\\_est` já é uma estimativa corrigida pelo InfoDengue, e erros dessa correção se propagam para a calibração.
+* **Casos estimados:** `casos_est` já é uma estimativa corrigida pelo InfoDengue, e erros dessa correção se propagam para a calibração.
 * **Estrutura do código:** o script depende de ordem de execução (variáveis globais como `temporadas`, `resultados`, `tab`).
 
-\---
+---
 
 ## 10\. Glossário
 
